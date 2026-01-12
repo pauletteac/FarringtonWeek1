@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Week 1 Branching Scenarios: Acute Cardiac Events (ICU Troponin)</title>
+  <style>
+    :root{
+      --bg: #0b1220;
+      --panel: #101a2d;
+      --panel2:#0f1a33;
+      --text:#e7eefc;
+      --muted:#a9b7d6;
+      --accent:#7aa2ff;
+      --good:#2ee59d;
+      --warn:#ffcf5a;
+      --bad:#ff6b6b;
+      --border: rgba(255,255,255,.10);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+      --radius2: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background: radial-gradient(1200px 600px at 20% 0%, rgba(122,162,255,.18), transparent 55%),
+                  radial-gradient(900px 500px at 100% 10%, rgba(46,229,157,.14), transparent 55%),
+                  radial-gradient(900px 500px at 60% 110%, rgba(255,207,90,.10), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.55;
+    }
+    a{color:var(--accent)}
+    header{
+      padding:34px 18px 18px;
+      max-width:1100px;
+      margin:0 auto;
+    }
+    .title{
+      display:flex;
+      align-items:flex-start;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border:1px solid var(--border);
+      border-radius:999px;
+      background: rgba(255,255,255,.04);
+      color:var(--muted);
+      font-size:13px;
+    }
+    h1{
+      margin:0;
+      font-size: clamp(22px, 2.5vw, 34px);
+      letter-spacing:-.02em;
+    }
+    .subtitle{
+      margin:10px 0 0;
+      color:var(--muted);
+      max-width:900px;
+    }
+    main{
+      max-width:1100px;
+      margin:0 auto;
+      padding: 0 18px 50px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:18px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:16px 16px 0;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .card .bd{padding:16px}
+    .pill{
+      font-size:12px;
+      color:var(--muted);
+      border:1px solid var(--border);
+      padding:6px 10px;
+      border-radius:999px;
+      background: rgba(0,0,0,.18);
+    }
+    .tabs{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      padding: 10px 16px 16px;
+      border-bottom:1px solid var(--border);
+    }
+    .tab{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      padding: 9px 12px;
+      border-radius: 999px;
+      cursor:pointer;
+      transition: .18s ease;
+      font-size: 13px;
+      user-select:none;
+    }
+    .tab[aria-selected="true"]{
+      background: rgba(122,162,255,.16);
+      border-color: rgba(122,162,255,.45);
+    }
+    .tab:focus{outline: 2px solid rgba(122,162,255,.65); outline-offset:2px;}
+    .tabpanel{display:none}
+    .tabpanel.active{display:block}
+    .callout{
+      border:1px solid var(--border);
+      border-left: 6px solid rgba(122,162,255,.8);
+      background: rgba(16,26,45,.55);
+      padding: 14px 14px;
+      border-radius: var(--radius2);
+    }
+    .callout.good{border-left-color: rgba(46,229,157,.9)}
+    .callout.warn{border-left-color: rgba(255,207,90,.9)}
+    .callout.bad{border-left-color: rgba(255,107,107,.9)}
+    .callout h3{margin:0 0 6px; font-size: 15px}
+    .callout p{margin:0; color:var(--muted)}
+    .kpi{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:10px;
+      margin-top:12px;
+    }
+    .kpi .mini{
+      border:1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: rgba(0,0,0,.18);
+    }
+    .mini .label{color:var(--muted); font-size:12px}
+    .mini .value{font-family:var(--mono); font-size:14px; margin-top:4px}
+    details{
+      border:1px solid var(--border);
+      border-radius: var(--radius2);
+      background: rgba(0,0,0,.18);
+      overflow:hidden;
+    }
+    details + details{margin-top:10px}
+    summary{
+      cursor:pointer;
+      padding: 12px 12px;
+      list-style:none;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      font-weight:600;
+    }
+    summary::-webkit-details-marker{display:none}
+    .chev{transition: transform .18s ease; opacity:.9}
+    details[open] .chev{transform: rotate(180deg)}
+    .acc-body{padding: 0 12px 12px; color:var(--muted)}
+    .question{
+      margin-top:10px;
+      padding: 12px;
+      border-radius: 14px;
+      border:1px dashed rgba(255,255,255,.18);
+      background: rgba(16,26,45,.35);
+    }
+    .answers{
+      margin-top:10px;
+      display:grid;
+      gap:8px;
+    }
+    .btn{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor:pointer;
+      text-align:left;
+      transition:.15s ease;
+    }
+    .btn:hover{transform: translateY(-1px); background: rgba(255,255,255,.06)}
+    .btn:active{transform: translateY(0)}
+    .btn:focus{outline:2px solid rgba(122,162,255,.65); outline-offset:2px}
+    .feedback{
+      margin-top:10px;
+      border-radius: 14px;
+      border:1px solid var(--border);
+      padding: 10px 12px;
+      display:none;
+    }
+    .feedback.show{display:block}
+    .feedback .tag{
+      display:inline-block;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius:999px;
+      margin-right:8px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.18);
+      color:var(--muted);
+      vertical-align:middle;
+    }
+    .tag.good{border-color: rgba(46,229,157,.55); background: rgba(46,229,157,.10); color: #bff8df}
+    .tag.warn{border-color: rgba(255,207,90,.55); background: rgba(255,207,90,.10); color: #ffe8ad}
+    .tag.bad{border-color: rgba(255,107,107,.55); background: rgba(255,107,107,.10); color: #ffd0d0}
+    .feedback p{margin:8px 0 0; color:var(--muted)}
+    .row{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+    }
+    .smallbtn{
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.22);
+      color:var(--muted);
+      padding: 8px 10px;
+      border-radius: 999px;
+      cursor:pointer;
+      font-size: 12px;
+    }
+    .smallbtn:hover{color:var(--text)}
+    .progress{
+      width:100%;
+      height: 10px;
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      border-radius: 999px;
+      overflow:hidden;
+    }
+    .bar{
+      height:100%;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(122,162,255,.85), rgba(46,229,157,.85));
+      transition: width .25s ease;
+    }
+    .scoreline{
+      margin-top:10px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      color:var(--muted);
+      font-size: 13px;
+    }
+
+    /* Flashcards */
+    .flashcards{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+    }
+    .flashcard{
+      perspective:1000px;
+      border-radius: var(--radius2);
+    }
+    .fc-inner{
+      position:relative;
+      width:100%;
+      min-height:120px;
+      transition: transform .6s;
+      transform-style: preserve-3d;
+      border:1px solid var(--border);
+      border-radius: var(--radius2);
+      background: rgba(0,0,0,.18);
+      overflow:hidden;
+    }
+    .flashcard.flipped .fc-inner{transform: rotateY(180deg)}
+    .fc-face{
+      position:absolute;
+      inset:0;
+      padding:14px;
+      backface-visibility:hidden;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:8px;
+    }
+    .fc-front .hint{color:var(--muted); font-size:12px}
+    .fc-front .term{font-weight:700}
+    .fc-back{
+      transform: rotateY(180deg);
+      color:var(--muted);
+    }
+
+    /* Right rail */
+    .rail .bd{display:grid; gap:12px}
+    .list{
+      margin:0;
+      padding-left:18px;
+      color:var(--muted);
+    }
+    .divider{
+      height:1px;
+      background: var(--border);
+      margin:10px 0;
+    }
+    footer{
+      max-width:1100px;
+      margin: 18px auto 0;
+      padding: 0 18px 28px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    code.inline{
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 8px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.25);
+      color: #cfe0ff;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="title">
+      <span class="badge">Critical Care Medicine II • Week 1</span>
+      <span class="badge">Acute Cardiac Events • ICU Troponin Reasoning</span>
+    </div>
+    <h1>Branching Decision Practice: Elevated Troponin in the ICU</h1>
+    <p class="subtitle">
+      Use the tabs to navigate content, complete decision nodes, flip flashcards, and review pitfalls.
+      This module emphasizes: <strong>troponin = injury (not mechanism)</strong>, <strong>context + EKG</strong>,
+      <strong>Type 1 vs Type 2 MI</strong>, and <strong>etiology-specific management</strong>.
+    </p>
+  </header>
+
+  <main class="grid">
+    <!-- LEFT: MAIN CONTENT -->
+    <section class="card" aria-label="Main learning content">
+      <div class="hd">
+        <div class="row">
+          <span class="pill">Interactive</span>
+          <span class="pill">Decision nodes</span>
+          <span class="pill">Accordions • Flashcards • Tabs</span>
+        </div>
+        <div class="row">
+          <button class="smallbtn" id="resetAllBtn" type="button">Reset module</button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs" role="tablist" aria-label="Module tabs">
+        <button class="tab" role="tab" aria-selected="true" aria-controls="tab-scenario" id="t-scenario">Scenario</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="tab-toolkit" id="t-toolkit">Clinical Toolkit</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="tab-flashcards" id="t-flashcards">Flashcards</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="tab-quiz" id="t-quiz">Mini Quiz</button>
+      </div>
+
+      <div class="bd">
+        <!-- TAB: SCENARIO -->
+        <div id="tab-scenario" class="tabpanel active" role="tabpanel" aria-labelledby="t-scenario">
+          <div class="callout good">
+            <h3>Goal of the scenario</h3>
+            <p>
+              Practice a structured ICU approach: assess symptoms/hemodynamics, review EKG, trend troponin,
+              identify physiologic stressors, and use imaging selectively.
+            </p>
+          </div>
+
+          <div class="kpi" aria-label="Scenario snapshot">
+            <div class="mini">
+              <div class="label">Patient</div>
+              <div class="value">67M • ICU • septic shock (pneumonia)</div>
+            </div>
+            <div class="mini">
+              <div class="label">Troponin I</div>
+              <div class="value">0.18 ng/mL (ULN 0.04)</div>
+            </div>
+            <div class="mini">
+              <div class="label">Hemodynamics</div>
+              <div class="value">MAP 58 on norepi • HR 122</div>
+            </div>
+            <div class="mini">
+              <div class="label">Oxygenation</div>
+              <div class="value">SpO₂ 91% on HFNC</div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Accordions for nodes -->
+          <details class="node" data-node="1">
+            <summary>
+              Node 1 — What does the elevated troponin mean?
+              <span class="chev">▾</span>
+            </summary>
+            <div class="acc-body">
+              <p>
+                You note an elevated troponin in a critically ill patient. Remember:
+                troponin is a <strong>marker of myocardial injury</strong> and does not automatically mean acute coronary occlusion.
+                Magnitude and trend matter, and <strong>clinical context is essential</strong>.
+              </p>
+
+              <div class="question" data-q="n1">
+                <strong>Decision 1:</strong> What is your initial interpretation?
+                <div class="answers">
+                  <button class="btn" data-choice="A" data-correct="false">A. NSTEMI until proven otherwise</button>
+                  <button class="btn" data-choice="B" data-correct="true">B. Marker of myocardial injury requiring clinical context</button>
+                  <button class="btn" data-choice="C" data-correct="false">C. Lab error—repeat only</button>
+                  <button class="btn" data-choice="D" data-correct="false">D. Immediate indication for anticoagulation</button>
+                </div>
+                <div class="feedback" role="status" aria-live="polite"></div>
+              </div>
+
+              <div class="callout warn" style="margin-top:12px;">
+                <h3>Instructor callout</h3>
+                <p>
+                  If learners choose “NSTEMI until proven otherwise,” prompt:
+                  “What ICU conditions can elevate troponin without plaque rupture?”
+                </p>
+              </div>
+            </div>
+          </details>
+
+          <details class="node" data-node="2">
+            <summary>
+              Node 2 — EKG decision: what changes your probability?
+              <span class="chev">▾</span>
+            </summary>
+            <div class="acc-body">
+              <p>
+                EKG shows <strong>sinus tachycardia</strong> with <strong>no ST elevation/depression</strong> and no new Q waves.
+                A normal EKG does not exclude MI, but ischemic changes increase suspicion for ischemia.
+              </p>
+
+              <div class="question" data-q="n2">
+                <strong>Decision 2:</strong> What is your next step?
+                <div class="answers">
+                  <button class="btn" data-choice="A" data-correct="false">A. Start heparin drip</button>
+                  <button class="btn" data-choice="B" data-correct="true">B. Trend troponins and assess physiologic stressors</button>
+                  <button class="btn" data-choice="C" data-correct="false">C. Emergent coronary angiography</button>
+                  <button class="btn" data-choice="D" data-correct="false">D. Administer thrombolytics</button>
+                </div>
+                <div class="feedback" role="status" aria-live="polite"></div>
+              </div>
+
+              <div class="callout bad" style="margin-top:12px;">
+                <h3>Safety note</h3>
+                <p>
+                  “Unnecessary anticoagulation leading to bleeding” is a common pitfall in critically ill patients with troponin elevation.
+                </p>
+              </div>
+            </div>
+          </details>
+
+          <details class="node" data-node="3">
+            <summary>
+              Node 3 — Trend and classify: Type 1 vs Type 2 vs non-ischemic injury
+              <span class="chev">▾</span>
+            </summary>
+            <div class="acc-body">
+              <p>
+                Six hours later, troponin is <span class="inline">0.22 ng/mL</span>. The patient remains hypotensive and febrile.
+                Consider supply–demand mismatch (sepsis, hypoxia, anemia, tachyarrhythmias).
+              </p>
+
+              <div class="question" data-q="n3">
+                <strong>Decision 3:</strong> Most likely diagnosis?
+                <div class="answers">
+                  <button class="btn" data-choice="A" data-correct="false">A. Type 1 MI (plaque rupture)</button>
+                  <button class="btn" data-choice="B" data-correct="true">B. Type 2 MI due to sepsis (supply–demand mismatch)</button>
+                  <button class="btn" data-choice="C" data-correct="false">C. Myocarditis</button>
+                  <button class="btn" data-choice="D" data-correct="false">D. Chronic myocardial injury</button>
+                </div>
+                <div class="feedback" role="status" aria-live="polite"></div>
+              </div>
+
+              <details style="margin-top:12px;">
+                <summary>
+                  Differential “quick expand” (non-ischemic causes)
+                  <span class="chev">▾</span>
+                </summary>
+                <div class="acc-body">
+                  <ul class="list">
+                    <li>Myocarditis (diffuse ST changes possible, normal coronaries)</li>
+                    <li>Pulmonary embolism (RV strain, hypoxia/tachycardia)</li>
+                    <li>Sepsis-related myocardial dysfunction</li>
+                    <li>Acute decompensated heart failure</li>
+                    <li>Renal failure (trend more important than absolute value)</li>
+                    <li>Rhabdomyolysis (marked CK elevation, troponin often mild)</li>
+                    <li>Blunt cardiac injury (trauma + arrhythmias; echo recommended)</li>
+                    <li>Takotsubo cardiomyopathy (stress-induced; apical ballooning)</li>
+                  </ul>
+                </div>
+              </details>
+            </div>
+          </details>
+
+          <details class="node" data-node="4">
+            <summary>
+              Node 4 — Management: treat the patient, not the troponin
+              <span class="chev">▾</span>
+            </summary>
+            <div class="acc-body">
+              <p>
+                You suspect Type 2 MI related to septic shock physiology. Management targets the underlying cause.
+              </p>
+
+              <div class="question" data-q="n4">
+                <strong>Decision 4:</strong> Most appropriate management?
+                <div class="answers">
+                  <button class="btn" data-choice="A" data-correct="false">A. Dual antiplatelet therapy</button>
+                  <button class="btn" data-choice="B" data-correct="false">B. Heparin infusion</button>
+                  <button class="btn" data-choice="C" data-correct="true">C. Source control, fluids, vasopressors (treat sepsis)</button>
+                  <button class="btn" data-choice="D" data-correct="false">D. Urgent PCI</button>
+                </div>
+                <div class="feedback" role="status" aria-live="polite"></div>
+              </div>
+
+              <div class="callout good" style="margin-top:12px;">
+                <h3>Outcome (if appropriate management selected)</h3>
+                <p>
+                  After antibiotics, resuscitation, and hemodynamic optimization:
+                  MAP improves, troponin stabilizes, and bleeding complications are avoided.
+                </p>
+              </div>
+            </div>
+          </details>
+
+          <div class="divider"></div>
+
+          <div class="callout">
+            <h3>Reflection prompt</h3>
+            <p>
+              What specific findings would push you back toward <strong>Type 1 MI</strong>
+              (e.g., ischemic chest pain, ischemic EKG changes, dynamic rise/fall consistent with ACS, and a presentation that fits plaque rupture)?
+            </p>
+          </div>
+        </div>
+
+        <!-- TAB: TOOLKIT -->
+        <div id="tab-toolkit" class="tabpanel" role="tabpanel" aria-labelledby="t-toolkit">
+          <div class="callout">
+            <h3>Clinical Toolkit: Elevated Troponin in the ICU</h3>
+            <p>
+              Use this checklist before committing to ACS therapy. It’s designed to prevent overdiagnosis and overtreatment.
+            </p>
+          </div>
+
+          <details open>
+            <summary>Stepwise approach (ICU) <span class="chev">▾</span></summary>
+            <div class="acc-body">
+              <ol class="list">
+                <li><strong>Assess symptoms + hemodynamics</strong> (shock, hypoxia, tachyarrhythmia, anemia).</li>
+                <li><strong>Review EKG</strong> for ischemic changes; remember normal EKG does not exclude MI.</li>
+                <li><strong>Trend troponin</strong> (magnitude and trajectory are diagnostically important).</li>
+                <li><strong>Identify physiologic stressors</strong> driving supply–demand mismatch.</li>
+                <li><strong>Use imaging selectively</strong>:
+                  echo (wall motion/RV strain), CTA for PE, coronary angiography when Type 1 MI suspected.</li>
+              </ol>
+            </div>
+          </details>
+
+          <details>
+            <summary>Type 1 vs Type 2 MI: decision cues <span class="chev">▾</span></summary>
+            <div class="acc-body">
+              <div class="callout warn">
+                <h3>Type 1 MI (plaque rupture)</h3>
+                <p>
+                  Typical ischemic chest pain, ischemic EKG changes, dynamic rise/fall, requires ACS-directed therapy.
+                </p>
+              </div>
+              <div class="callout good" style="margin-top:10px;">
+                <h3>Type 2 MI (supply–demand mismatch)</h3>
+                <p>
+                  ICU triggers: sepsis, hypoxia, anemia, tachyarrhythmias; often modest troponin; management targets the underlying cause.
+                </p>
+              </div>
+            </div>
+          </details>
+
+          <details>
+            <summary>Common pitfalls to avoid <span class="chev">▾</span></summary>
+            <div class="acc-body">
+              <ul class="list">
+                <li>Overdiagnosing NSTEMI in critically ill patients</li>
+                <li>Unnecessary anticoagulation → bleeding risk</li>
+                <li>Ignoring troponin trends</li>
+                <li>Failure to address the underlying physiology</li>
+              </ul>
+            </div>
+          </details>
+
+          <div class="divider"></div>
+
+          <div class="callout bad">
+            <h3>Decision rule-of-thumb</h3>
+            <p>
+              If your management plan is “treat the troponin,” pause and restate the patient problem in physiologic terms.
+              Then choose etiology-specific management.
+            </p>
+          </div>
+        </div>
+
+        <!-- TAB: FLASHCARDS -->
+        <div id="tab-flashcards" class="tabpanel" role="tabpanel" aria-labelledby="t-flashcards">
+          <div class="callout good">
+            <h3>Flashcards</h3>
+            <p>Click any card to flip. Use these to prep for quizzes and clinical reasoning write-ups.</p>
+          </div>
+
+          <div class="flashcards" id="flashcards">
+            <div class="flashcard" tabindex="0" role="button" aria-label="Flashcard: troponin meaning (click to flip)">
+              <div class="fc-inner">
+                <div class="fc-face fc-front">
+                  <div class="hint">Front</div>
+                  <div class="term">Troponin elevation means…</div>
+                </div>
+                <div class="fc-face fc-back">
+                  <div><strong>Myocardial injury</strong> — not mechanism. Diagnose using trend + context + EKG.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flashcard" tabindex="0" role="button" aria-label="Flashcard: type 1 mi (click to flip)">
+              <div class="fc-inner">
+                <div class="fc-face fc-front">
+                  <div class="hint">Front</div>
+                  <div class="term">Type 1 MI hallmark</div>
+                </div>
+                <div class="fc-face fc-back">
+                  <div>Plaque rupture with thrombosis; ischemic pain/EKG changes; dynamic rise/fall; ACS therapy.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flashcard" tabindex="0" role="button" aria-label="Flashcard: type 2 mi (click to flip)">
+              <div class="fc-inner">
+                <div class="fc-face fc-front">
+                  <div class="hint">Front</div>
+                  <div class="term">Type 2 MI triggers (ICU)</div>
+                </div>
+                <div class="fc-face fc-back">
+                  <div>Sepsis, hypoxia, anemia, tachyarrhythmias → supply–demand mismatch; treat underlying cause.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flashcard" tabindex="0" role="button" aria-label="Flashcard: role of imaging (click to flip)">
+              <div class="fc-inner">
+                <div class="fc-face fc-front">
+                  <div class="hint">Front</div>
+                  <div class="term">Imaging choices</div>
+                </div>
+                <div class="fc-face fc-back">
+                  <div>Echo: wall motion/RV strain. CTA: suspected PE. Cath: when Type 1 MI suspected.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flashcard" tabindex="0" role="button" aria-label="Flashcard: pe troponin (click to flip)">
+              <div class="fc-inner">
+                <div class="fc-face fc-front">
+                  <div class="hint">Front</div>
+                  <div class="term">PE + troponin suggests…</div>
+                </div>
+                <div class="fc-face fc-back">
+                  <div>RV strain → myocardial injury; worse prognosis; treat underlying PE.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flashcard" tabindex="0" role="button" aria-label="Flashcard: takotsubo (click to flip)">
+              <div class="fc-inner">
+                <div class="fc-face fc-front">
+                  <div class="hint">Front</div>
+                  <div class="term">Takotsubo clue</div>
+                </div>
+                <div class="fc-face fc-back">
+                  <div>Stress-induced cardiomyopathy; modest troponin; apical ballooning; normal coronaries typical.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: MINI QUIZ -->
+        <div id="tab-quiz" class="tabpanel" role="tabpanel" aria-labelledby="t-quiz">
+          <div class="callout warn">
+            <h3>Mini Quiz (5 items)</h3>
+            <p>Choose the best answer. Your progress and score update instantly.</p>
+          </div>
+
+          <div class="scoreline">
+            <div>Progress</div>
+            <div><span id="quizScore">0</span>/5 correct</div>
+          </div>
+          <div class="progress" aria-label="Quiz progress">
+            <div class="bar" id="quizBar"></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="question" data-quiz="1">
+            <strong>1) Troponin elevation in the ICU primarily indicates:</strong>
+            <div class="answers">
+              <button class="btn" data-quizchoice data-correct="true">Myocardial injury (interpret mechanism with context)</button>
+              <button class="btn" data-quizchoice data-correct="false">Acute coronary occlusion</button>
+              <button class="btn" data-quizchoice data-correct="false">Need for heparin in all cases</button>
+              <button class="btn" data-quizchoice data-correct="false">A lab artifact until proven otherwise</button>
+            </div>
+            <div class="feedback" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="question" data-quiz="2">
+            <strong>2) Which pattern best fits Type 2 MI?</strong>
+            <div class="answers">
+              <button class="btn" data-quizchoice data-correct="false">Plaque rupture + thrombosis + ischemic EKG</button>
+              <button class="btn" data-quizchoice data-correct="true">Sepsis/hypoxia/anemia with modest troponin; treat stressor</button>
+              <button class="btn" data-quizchoice data-correct="false">Apical ballooning with normal coronaries</button>
+              <button class="btn" data-quizchoice data-correct="false">Chest trauma with sternal fracture and arrhythmias</button>
+            </div>
+            <div class="feedback" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="question" data-quiz="3">
+            <strong>3) A normal EKG means:</strong>
+            <div class="answers">
+              <button class="btn" data-quizchoice data-correct="false">MI is excluded</button>
+              <button class="btn" data-quizchoice data-correct="true">MI is not excluded; interpret with symptoms and trend</button>
+              <button class="btn" data-quizchoice data-correct="false">Immediate cath is mandatory</button>
+              <button class="btn" data-quizchoice data-correct="false">Thrombolytics are indicated</button>
+            </div>
+            <div class="feedback" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="question" data-quiz="4">
+            <strong>4) Best imaging choice for suspected PE in this context:</strong>
+            <div class="answers">
+              <button class="btn" data-quizchoice data-correct="false">Coronary angiography</button>
+              <button class="btn" data-quizchoice data-correct="false">Cardiac MRI immediately</button>
+              <button class="btn" data-quizchoice data-correct="true">CT angiography (CTA) for PE</button>
+              <button class="btn" data-quizchoice data-correct="false">No imaging is ever helpful</button>
+            </div>
+            <div class="feedback" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="question" data-quiz="5">
+            <strong>5) A common pitfall is:</strong>
+            <div class="answers">
+              <button class="btn" data-quizchoice data-correct="true">Overdiagnosing NSTEMI and causing bleeding with unnecessary anticoagulation</button>
+              <button class="btn" data-quizchoice data-correct="false">Never trending troponin values</button>
+              <button class="btn" data-quizchoice data-correct="false">Always consulting cardiology</button>
+              <button class="btn" data-quizchoice data-correct="false">Treating sepsis aggressively</button>
+            </div>
+            <div class="feedback" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="row">
+            <button class="smallbtn" id="resetQuizBtn" type="button">Reset quiz</button>
+            <span class="pill">Tip: discuss “why not heparin?” in debrief.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: RAIL / TEACHING AIDS -->
+    <aside class="card rail" aria-label="Instructor supports">
+      <div class="hd">
+        <div class="row">
+          <span class="pill">Instructor supports</span>
+          <span class="pill">Debrief prompts</span>
+        </div>
+      </div>
+      <div class="bd">
+        <div class="callout">
+          <h3>Debrief map</h3>
+          <p>
+            Ask learners to justify decisions using: (1) symptoms/hemodynamics, (2) EKG, (3) troponin trend,
+            (4) stressor identification, (5) selective imaging.
+          </p>
+        </div>
+
+        <div class="callout warn">
+          <h3>High-yield prompts</h3>
+          <p>
+            “What data would change your management today?” • “What is the harm of reflexive ACS therapy here?” •
+            “Which etiology is most consistent with ICU physiology?”
+          </p>
+        </div>
+
+        <div class="callout bad">
+          <h3>Common learner traps</h3>
+          <p>
+            Anchoring on a single lab value • Treating troponin instead of physiology • Ignoring trend •
+            Skipping EKG interpretation.
+          </p>
+        </div>
+
+        <details>
+          <summary>Optional scenario variants <span class="chev">▾</span></summary>
+          <div class="acc-body">
+            <ul class="list">
+              <li><strong>PE variant:</strong> hypoxia + tachycardia + RV strain → CTA; anticoagulation/thrombolysis as appropriate.</li>
+              <li><strong>Takotsubo variant:</strong> acute stressor + echo apical ballooning; normal coronaries typical.</li>
+              <li><strong>Renal failure variant:</strong> chronically elevated troponin; trend > absolute; avoid reflexive ACS.</li>
+              <li><strong>Blunt trauma variant:</strong> sternal/rib fractures + arrhythmias; echo + monitoring; avoid reflexive ACS.</li>
+            </ul>
+          </div>
+        </details>
+
+        <div class="divider"></div>
+        <div class="callout good">
+          <h3>Faculty note</h3>
+          <p>
+            Consider scoring for reasoning quality: identify the most likely mechanism, name the most dangerous alternative,
+            choose an action that changes management, and state a monitoring plan.
+          </p>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <div>
+      Built as a single-file HTML learning object. You may paste this into an LMS page, a web host, or wrap it in an
+      <code class="inline">&lt;iframe&gt;</code> in a content tool.
+    </div>
+  </footer>
+
+  <script>
+    // ---------------------------
+    // Tabs
+    // ---------------------------
+    const tabs = Array.from(document.querySelectorAll('.tab'));
+    const panels = Array.from(document.querySelectorAll('.tabpanel'));
+
+    function setActiveTab(tabId){
+      tabs.forEach(t => {
+        const active = (t.id === tabId);
+        t.setAttribute('aria-selected', String(active));
+      });
+      panels.forEach(p => {
+        const active = ("t-" + p.id.split('tab-')[1]) === tabId;
+        p.classList.toggle('active', active);
+      });
+    }
+
+    tabs.forEach(t => {
+      t.addEventListener('click', () => setActiveTab(t.id));
+      t.addEventListener('keydown', (e) => {
+        if(e.key === 'Enter' || e.key === ' '){
+          e.preventDefault();
+          setActiveTab(t.id);
+        }
+      });
+    });
+
+    // ---------------------------
+    // Branching nodes (scenario)
+    // ---------------------------
+    const state = {
+      decisions: {}, // {n1: true/false, ...}
+      score: 0
+    };
+
+    function renderFeedback(container, isCorrect, message){
+      container.classList.add('show');
+      container.innerHTML = `
+        <span class="tag ${isCorrect ? 'good' : 'bad'}">${isCorrect ? 'Best choice' : 'Consider again'}</span>
+        <strong>${message.title}</strong>
+        <p>${message.body}</p>
+      `;
+    }
+
+    const decisionFeedback = {
+      n1: {
+        correct: {
+          title: "Troponin indicates injury, not mechanism.",
+          body: "Interpret magnitude + trend within clinical context; do not equate elevation with acute coronary occlusion."
+        },
+        wrong: {
+          title: "Avoid reflexive ACS labeling.",
+          body: "In ICU settings, many etiologies elevate troponin (e.g., sepsis, PE, renal failure). Start with context + EKG + trend."
+        }
+      },
+      n2: {
+        correct: {
+          title: "Use EKG + trends + stressors first.",
+          body: "Absence of ischemic changes lowers probability of Type 1 MI; trending and identifying physiologic stressors guides etiology-specific management."
+        },
+        wrong: {
+          title: "Heparin/cath/thrombolytics can be harmful if misapplied.",
+          body: "Unnecessary anticoagulation is a common pitfall in critically ill patients. Confirm that your data truly supports Type 1 MI before ACS therapy."
+        }
+      },
+      n3: {
+        correct: {
+          title: "Type 2 MI is likely with septic shock physiology.",
+          body: "Supply–demand mismatch in sepsis is a common ICU trigger; management targets the underlying stressor rather than plaque rupture protocols."
+        },
+        wrong: {
+          title: "Re-check the pattern.",
+          body: "Type 1 MI needs plaque rupture features (ischemic symptoms/EKG changes). Consider non-ischemic etiologies and stressor-driven mismatch."
+        }
+      },
+      n4: {
+        correct: {
+          title: "Treat the patient, not the troponin.",
+          body: "Optimize sepsis care: antibiotics/source control/resuscitation/vasopressors; consult cardiology if diagnosis remains unclear."
+        },
+        wrong: {
+          title: "Management must match etiology.",
+          body: "Anticoagulation/antiplatelets/PCI are not default actions for troponin elevation. Choose interventions that address the mechanism causing injury."
+        }
+      }
+    };
+
+    function handleDecisionClick(btn){
+      const qWrap = btn.closest('.question');
+      const qKey = qWrap.getAttribute('data-q');
+      const isCorrect = (btn.getAttribute('data-correct') === 'true');
+      const fb = qWrap.querySelector('.feedback');
+
+      // Lock if already answered correctly (optional). We'll allow changes but track best attempt.
+      const prev = state.decisions[qKey];
+
+      // score only first time correct
+      if(prev !== true && isCorrect){
+        state.score += 1;
+      }
+      state.decisions[qKey] = isCorrect;
+
+      // Visual selection
+      qWrap.querySelectorAll('.btn').forEach(b => {
+        b.style.borderColor = 'rgba(255,255,255,.10)';
+        b.style.background = 'rgba(255,255,255,.04)';
+      });
+      btn.style.borderColor = isCorrect ? 'rgba(46,229,157,.55)' : 'rgba(255,107,107,.55)';
+      btn.style.background = isCorrect ? 'rgba(46,229,157,.10)' : 'rgba(255,107,107,.10)';
+
+      const msg = isCorrect ? decisionFeedback[qKey].correct : decisionFeedback[qKey].wrong;
+      renderFeedback(fb, isCorrect, msg);
+    }
+
+    document.querySelectorAll('[data-q] .btn').forEach(btn => {
+      btn.addEventListener('click', () => handleDecisionClick(btn));
+    });
+
+    // ---------------------------
+    // Flashcards
+    // ---------------------------
+    function toggleFlashcard(fc){ fc.classList.toggle('flipped'); }
+
+    document.querySelectorAll('.flashcard').forEach(fc => {
+      fc.addEventListener('click', () => toggleFlashcard(fc));
+      fc.addEventListener('keydown', (e) => {
+        if(e.key === 'Enter' || e.key === ' '){
+          e.preventDefault();
+          toggleFlashcard(fc);
+        }
+      });
+    });
+
+    // ---------------------------
+    // Mini Quiz
+    // ---------------------------
+    const quizState = {
+      answered: {}, // {1:true, ...} where value indicates correct
+      correctCount: 0
+    };
+
+    function updateQuizUI(){
+      const correct = Object.values(quizState.answered).filter(v => v === true).length;
+      quizState.correctCount = correct;
+
+      const totalAnswered = Object.keys(quizState.answered).length;
+      const pct = Math.round((totalAnswered / 5) * 100);
+
+      document.getElementById('quizScore').textContent = String(correct);
+      document.getElementById('quizBar').style.width = pct + '%';
+    }
+
+    function quizFeedback(isCorrect){
+      return isCorrect
+        ? {title:"Correct.", body:"Nice—this matches the ICU reasoning framework."}
+        : {title:"Not quite.", body:"Re-check the mechanism and ask which option changes management safely."};
+    }
+
+    document.querySelectorAll('[data-quizchoice]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const qWrap = btn.closest('.question');
+        const qNum = qWrap.getAttribute('data-quiz');
+        const isCorrect = (btn.getAttribute('data-correct') === 'true');
+
+        // prevent double-scoring
+        if(quizState.answered[qNum] !== undefined) return;
+
+        quizState.answered[qNum] = isCorrect;
+
+        // lock answers
+        qWrap.querySelectorAll('[data-quizchoice]').forEach(b => {
+          b.disabled = true;
+          b.style.cursor = 'not-allowed';
+          b.style.opacity = '0.92';
+        });
+
+        // highlight selection and correct option
+        qWrap.querySelectorAll('[data-quizchoice]').forEach(b => {
+          const bc = (b.getAttribute('data-correct') === 'true');
+          if(b === btn){
+            b.style.borderColor = isCorrect ? 'rgba(46,229,157,.55)' : 'rgba(255,107,107,.55)';
+            b.style.background = isCorrect ? 'rgba(46,229,157,.10)' : 'rgba(255,107,107,.10)';
+          } else if(bc){
+            b.style.borderColor = 'rgba(46,229,157,.45)';
+            b.style.background = 'rgba(46,229,157,.06)';
+          }
+        });
+
+        const fb = qWrap.querySelector('.feedback');
+        renderFeedback(fb, isCorrect, quizFeedback(isCorrect));
+        updateQuizUI();
+      });
+    });
+
+    // ---------------------------
+    // Reset helpers
+    // ---------------------------
+    function resetScenario(){
+      state.decisions = {};
+      state.score = 0;
+
+      document.querySelectorAll('[data-q]').forEach(qWrap => {
+        qWrap.querySelectorAll('.btn').forEach(b => {
+          b.style.borderColor = 'rgba(255,255,255,.10)';
+          b.style.background = 'rgba(255,255,255,.04)';
+        });
+        const fb = qWrap.querySelector('.feedback');
+        fb.classList.remove('show');
+        fb.innerHTML = '';
+      });
+    }
+
+    function resetQuiz(){
+      quizState.answered = {};
+      quizState.correctCount = 0;
+
+      document.querySelectorAll('.question[data-quiz]').forEach(qWrap => {
+        qWrap.querySelectorAll('[data-quizchoice]').forEach(b => {
+          b.disabled = false;
+          b.style.cursor = 'pointer';
+          b.style.opacity = '1';
+          b.style.borderColor = 'rgba(255,255,255,.10)';
+          b.style.background = 'rgba(255,255,255,.04)';
+        });
+        const fb = qWrap.querySelector('.feedback');
+        fb.classList.remove('show');
+        fb.innerHTML = '';
+      });
+
+      updateQuizUI();
+    }
+
+    function resetFlashcards(){
+      document.querySelectorAll('.flashcard').forEach(fc => fc.classList.remove('flipped'));
+    }
+
+    document.getElementById('resetQuizBtn').addEventListener('click', resetQuiz);
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      resetScenario();
+      resetQuiz();
+      resetFlashcards();
+      setActiveTab('t-scenario');
+      // close all nodes except first
+      document.querySelectorAll('details.node').forEach((d, idx) => d.open = (idx === 0));
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+
+    // Initialize defaults
+    resetQuiz();
+  </script>
+</body>
+</html>
